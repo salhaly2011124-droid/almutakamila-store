@@ -299,13 +299,13 @@
       </div>
 
       <div class="alert-warn">
-        <strong>تنبيه مهم:</strong> عند التحويل عبر شام كاش، يُرجى عدم إخفاء بيانات حسابك أثناء التحويل لضمان سرعة مطابقة العملية وتأكيد الشحن.
+        <strong>تنبيه مهم:</strong> عند التحويل عبر شام كاش أو الرصيد، يُرجى عدم إخفاء بيانات حسابك أثناء التحويل لضمان سرعة المطابقة وتأكيد الشحن.
       </div>
 
       <form id="orderForm" novalidate>
         <div class="form-group">
-          <label for="playerId">رقم الـ ID داخل اللعبة *</label>
-          <input type="text" id="playerId" required placeholder="أدخل رقم الـ ID بدقة" />
+          <label for="playerId">رقم الـ ID أو المطلوب شحنه *</label>
+          <input type="text" id="playerId" required placeholder="أدخل رقم الـ ID أو الحساب بدقة" />
         </div>
 
         <div class="form-group">
@@ -323,6 +323,8 @@
           <select id="paymentMethod" required>
             <option value="شام كاش">شام كاش</option>
             <option value="MTN Cash">MTN Cash (0945697191)</option>
+            <option value="رصيد سيريتيل">تحويل رصيد سيريتيل</option>
+            <option value="رصيد MTN">تحويل رصيد MTN</option>
           </select>
         </div>
 
@@ -348,9 +350,12 @@
     const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzVxx1kE3LjjOK4oJHH15eMw3bD5TkdsG6ReHxYMARhrxnmkE02l6d4q86aMWsNaRYlQA/exec";
 
     const packages = [
+      { id: "pubg-660", game: "PUBG Mobile", name: "660 شدة (UC)", price: "حسب التسعيرة" },
       { id: "pubg-1800", game: "PUBG Mobile", name: "1800 شدة (UC)", price: "3750 ل.س" },
-      { id: "ff-custom", game: "Free Fire", name: "باقة جواهر فري فاير (مخصصة)", price: "حسب الاختيار" },
-      { id: "pubg-660", game: "PUBG Mobile", name: "660 شدة (UC)", price: "حسب التسعيرة" }
+      { id: "ff-bundle", game: "Free Fire", name: "باقة جواهر فري فاير", price: "حسب الاختيار" },
+      { id: "syriatel-topup", game: "رصيد خطوط سورية", name: "تحويل رصيد سيريتيل", price: "مباشر" },
+      { id: "mtn-topup", game: "رصيد خطوط سورية", name: "تحويل رصيد MTN", price: "مباشر" },
+      { id: "skin-shadow", game: "خدمات رقمية", name: "تصميم / سكنات خاصة", price: "حسب الطلب" }
     ];
 
     let selectedPackage = packages[0];
@@ -458,17 +463,17 @@
           receiptMime: file.type
         };
 
-        await fetch(WEBHOOK_URL, {
+        const response = await fetch(WEBHOOK_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 
         showStatus("ok", "تم إرسال طلبك وصورة الإشعار بنجاح. ستتم مراجعته وتنفيذه في أقرب وقت.");
         invoiceBox.innerHTML = `
           <div><strong>رقم الطلب:</strong> ${orderId}</div>
-          <div><strong>الباقة:</strong> ${payload.packageName} (${payload.price})</div>
+          <div><strong>الباقة:</strong> ${payload.packageName}</div>
           <div><strong>رقم الـ ID:</strong> ${playerId}</div>
           <div><strong>رقم الهاتف:</strong> ${phone}</div>
           <div><strong>وسيلة الدفع:</strong> ${paymentMethod}</div>
@@ -476,7 +481,7 @@
         invoiceBox.classList.add("show");
         orderForm.reset();
       } catch (err) {
-        showStatus("err", "تعذر إرسال الطلب حالياً: " + (err && err.message ? err.message : "خطأ غير معروف"));
+        showStatus("err", "تعذر الإرسال حالياً: تأكد من اتصالك بالإنترنت ومن صحة رابط العمل في الكود.");
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "إرسال الطلب إلى البوت";
@@ -487,3 +492,4 @@
   </script>
 </body>
 </html>
+
